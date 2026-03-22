@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gmail Variation Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 40px;
+      background: #f0f0f0;
+      transition: background 0.3s, color 0.3s;
+    }
+    body.dark {
+      background: #121212;
+      color: #f0f0f0;
+    }
+    h1 { margin-bottom: 20px; }
+    input { width: 320px; padding: 12px; font-size: 16px; border-radius: 6px; border: 1px solid #ccc; }
+    button { padding: 12px 20px; margin-left: 10px; font-size: 16px; border:none; border-radius:6px; cursor:pointer; background:#4CAF50; color:white; }
+    button:hover { background:#45a049; }
+    .results {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .result-item {
+      background:#fff;
+      padding:10px 15px;
+      border-radius:6px;
+      box-shadow:0 0 5px rgba(0,0,0,0.1);
+      cursor:pointer;
+      user-select:none;
+      transition: background 0.2s;
+    }
+    body.dark .result-item { background:#1e1e1e; box-shadow:0 0 5px rgba(255,255,255,0.1); }
+    .result-item:hover { background:#e0e0ff; }
+    body.dark .result-item:hover { background:#3333aa; }
+    .dark-mode-toggle {
+      position: fixed;
+      top:20px; right:20px;
+      padding:8px 12px;
+      cursor:pointer;
+      border-radius:6px;
+      background:#666;
+      color:white;
+      border:none;
+    }
+    body.dark .dark-mode-toggle { background:#ddd; color:#121212; }
+  </style>
+</head>
+<body>
+
+<button class="dark-mode-toggle" onclick="toggleDarkMode()">Toggle Dark/Light</button>
+
+<h1>Gmail Variation Generator</h1>
+
+<input type="text" id="gmailInput" placeholder="Paste your Gmail here">
+<button onclick="generateVariations()">Generate</button>
+
+<div class="results" id="results"></div>
+
+<script>
+// Toggle dark mode
+function toggleDarkMode() {
+  document.body.classList.toggle("dark");
+}
+
+// Random case generator
+function randomCase(str) {
+  let result = "";
+  for (let i = 0; i < str.length; i++) {
+    result += Math.random() < 0.5 ? str[i].toUpperCase() : str[i].toLowerCase();
+  }
+  return result;
+}
+
+// Insert dots at random positions
+function insertDots(str) {
+  let chars = str.split("");
+  for (let i = 1; i < chars.length - 1; i++) {
+    if (Math.random() < 0.3) {
+      chars[i] += ".";
+    }
+  }
+  return chars.join("");
+}
+
+// Generate Gmail variations
+function generateVariations() {
+  let input = document.getElementById("gmailInput").value.trim();
+  if (!input) {
+    alert("Please paste a Gmail!");
+    return;
+  }
+
+  let [localPart, domain] = input.split("@");
+  if (!domain) {
+    alert("Enter a valid Gmail address!");
+    return;
+  }
+
+  let resultsContainer = document.getElementById("results");
+  resultsContainer.innerHTML = "";
+
+  for (let i = 0; i < 20; i++) { // generate 20 variations
+    let variant = randomCase(localPart);
+    variant = insertDots(variant);
+    let fullGmail = variant + "@" + domain;
+
+    let div = document.createElement("div");
+    div.className = "result-item";
+    div.innerText = fullGmail;
+
+    div.onclick = function() {
+      navigator.clipboard.writeText(fullGmail);
+      div.innerText = "Copied ✔️ " + fullGmail;
+      setTimeout(() => { div.innerText = fullGmail; }, 1000);
+    };
+
+    resultsContainer.appendChild(div);
+  }
+}
+</script>
+
+</body>
+</html>
